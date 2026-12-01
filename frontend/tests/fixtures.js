@@ -40,8 +40,8 @@ export function stockItem(overrides = {}) {
 }
 
 export const INTERACAO_GRAVE = {
-  medication_a: "SINVASTATINA",
-  medication_b: "CLARITROMICINA",
+  medications_a: ["SINVASTATINA", "ZOCOR"],
+  medications_b: ["CLARITROMICINA"],
   drug_a: "sinvastatina",
   drug_b: "claritromicina",
   severity: "Grave",
@@ -50,8 +50,8 @@ export const INTERACAO_GRAVE = {
 };
 
 export const INTERACAO_PREVISTA = {
-  medication_a: "NOVALGINA",
-  medication_b: "LOSARTANA POTÁSSICA",
+  medications_a: ["NOVALGINA"],
+  medications_b: ["LOSARTANA POTÁSSICA"],
   drug_a: "dipirona",
   drug_b: "losartana",
   severity: "Moderada",

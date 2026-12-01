@@ -9,10 +9,14 @@ class InteractionSource(StrEnum):
 
 
 class InteractionAlert(BaseModel):
-    """Alerta de interação entre dois remédios do estoque."""
+    """Alerta de interação entre dois fármacos do estoque.
 
-    medication_a: str
-    medication_b: str
+    `medications_a` são os remédios que contêm `drug_a` e `medications_b`,
+    os que contêm `drug_b`.
+    """
+
+    medications_a: list[str]
+    medications_b: list[str]
     drug_a: str
     drug_b: str
     severity: str

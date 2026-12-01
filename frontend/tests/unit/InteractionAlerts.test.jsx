@@ -7,10 +7,12 @@ import {
 import { INTERACAO_GRAVE, INTERACAO_PREVISTA } from "../fixtures";
 
 describe("InteractionAlerts", () => {
-  it("não mostra nada quando não há interações", () => {
-    const { container } = render(<InteractionAlerts alerts={[]} />);
+  it("avisa quando não há interações", () => {
+    render(<InteractionAlerts alerts={[]} />);
 
-    expect(container).toBeEmptyDOMElement();
+    expect(
+      screen.getByText("Nenhuma interação entre os remédios de casa."),
+    ).toBeInTheDocument();
   });
 
   it("lista as interações com gravidade e remédios", () => {
@@ -24,7 +26,7 @@ describe("InteractionAlerts", () => {
       screen.getByText("sinvastatina + claritromicina"),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("SINVASTATINA e CLARITROMICINA"),
+      screen.getByText("SINVASTATINA ou ZOCOR com CLARITROMICINA"),
     ).toBeInTheDocument();
   });
 

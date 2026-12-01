@@ -5,7 +5,7 @@ import pytest
 
 from app.models.interaction import DrugInteraction, MedicationIngredient
 from app.schemas.interaction import InteractionAlert
-from app.services.interaction import pair_alerts, sort_alerts
+from app.services.interaction import merge_hits, pair_alerts, sort_alerts
 from app.services.interaction_import import parse_ingredients, parse_interactions
 
 
@@ -13,8 +13,8 @@ def alerta(
     severity: str, source: str = "DDInter", probability=None
 ) -> InteractionAlert:
     return InteractionAlert(
-        medication_a="A",
-        medication_b="B",
+        medications_a=["A"],
+        medications_b=["B"],
         drug_a="a",
         drug_b="b",
         severity=severity,
@@ -68,7 +68,10 @@ def test_cruza_todos_os_principios_ativos_de_um_medicamento_composto():
     )
 
     assert len(alertas) == 1
-    assert (alertas[0].drug_a, alertas[0].drug_b) == ("X", "Z")
+    assert (alertas[0].ingredient_a.drug_id, alertas[0].ingredient_b.drug_id) == (
+        "X",
+        "Z",
+    )
 
 
 def test_mesmo_principio_ativo_nao_gera_alerta():
@@ -104,3 +107,31 @@ def test_le_registros_sem_repetir_e_com_nome_do_farmaco():
     assert len(linhas) == 2
     assert linhas[0]["drug_name"] == "varfarina"
     assert linhas[1]["drug_name"] == "D2"
+
+
+def test_agrupa_remedios_com_o_mesmo_farmaco_num_alerta_so():
+    """CLONAZEPAM e RIVOTRIL têm clonazepam; cruzar os dois com o AGIIGRIP
+    deve gerar um alerta só para clonazepam + dipirona."""
+    conhecidas = {
+        ("CLON", "DIPI"): DrugInteraction(
+            drug_a="CLON",
+            drug_b="DIPI",
+            name_a="clonazepam",
+            name_b="dipirona",
+            severity="Moderada",
+            source="Modelo",
+            probability=0.66,
+        )
+    }
+    clonazepam = [ingrediente("1", "CLON")]
+    rivotril = [ingrediente("2", "CLON")]
+    agiigrip = [ingrediente("3", "DIPI"), ingrediente("3", "CAFE")]
+
+    hits = pair_alerts("CLONAZEPAM", clonazepam, "AGIIGRIP DUO", agiigrip, conhecidas)
+    hits += pair_alerts("AGIIGRIP DUO", agiigrip, "RIVOTRIL", rivotril, conhecidas)
+    alertas = merge_hits(hits)
+
+    assert len(alertas) == 1
+    assert alertas[0].drug_a == "CLON"
+    assert alertas[0].medications_a == ["CLONAZEPAM", "RIVOTRIL"]
+    assert alertas[0].medications_b == ["AGIIGRIP DUO"]

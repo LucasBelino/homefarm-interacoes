@@ -248,7 +248,12 @@ describe("App", () => {
       { stock: [INTERACAO_GRAVE, INTERACAO_PREVISTA] },
       jsonResponse([stockItem()]),
     );
+    const user = userEvent.setup();
     await renderApp();
+
+    const aba = screen.getByRole("tab", { name: /Interações Medicamentosas/ });
+    expect(aba).toHaveTextContent("2");
+    await user.click(aba);
 
     const secao = await screen.findByRole("region", {
       name: "Interações entre os remédios de casa",
@@ -279,8 +284,23 @@ describe("App", () => {
       name: "Interações com o estoque",
     });
     expect(aviso).toHaveTextContent(
-      "Atenção: este remédio pode interagir com o que já está em casa.",
+      "Atenção: este remédio pode interagir com um remédio que você já tem em casa. Após adicioná-lo, consulte a aba Interações Medicamentosas.",
     );
-    expect(aviso).toHaveTextContent("Grave");
+    expect(aviso).not.toHaveTextContent("Grave");
+  });
+
+  it("mostra a aba de interações vazia quando não há interações", async () => {
+    const user = userEvent.setup();
+    mockFetch(jsonResponse([stockItem()]));
+    await renderApp();
+
+    await user.click(
+      screen.getByRole("tab", { name: "Interações Medicamentosas" }),
+    );
+
+    expect(
+      screen.getByText("Nenhuma interação entre os remédios de casa."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("SINVASTATINA")).not.toBeVisible();
   });
 });

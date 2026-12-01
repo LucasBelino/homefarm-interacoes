@@ -13,6 +13,16 @@ export function describeSource(alert) {
   return `Possível interação, prevista pelo modelo com ${percent}% de confiança.`;
 }
 
+// "CLONAZEPAM ou RIVOTRIL com AGIIGRIP DUO": remédios com o mesmo fármaco
+// aparecem juntos, porque a interação é a mesma
+export function describeMedications(alert) {
+  return `${alert.medications_a.join(" ou ")} com ${alert.medications_b.join(" ou ")}`;
+}
+
+export function alertKey(alert) {
+  return `${alert.drug_a}-${alert.drug_b}`;
+}
+
 export function InteractionItem({ alert }) {
   return (
     <li className="space-y-1 rounded-md border border-stone-200 bg-white p-3">
@@ -27,7 +37,7 @@ export function InteractionItem({ alert }) {
         </span>
       </div>
       <p className="text-sm text-stone-600 break-words">
-        {alert.medication_a} e {alert.medication_b}
+        {describeMedications(alert)}
       </p>
       <p className="text-xs text-stone-500">{describeSource(alert)}</p>
     </li>
@@ -35,7 +45,13 @@ export function InteractionItem({ alert }) {
 }
 
 export function InteractionAlerts({ alerts }) {
-  if (alerts.length === 0) return null;
+  if (alerts.length === 0) {
+    return (
+      <p className="rounded-md border border-dashed border-stone-300 p-6 text-center text-stone-600">
+        Nenhuma interação entre os remédios de casa.
+      </p>
+    );
+  }
   const serious = alerts.filter((alert) => alert.severity === "Grave").length;
 
   return (
@@ -56,10 +72,7 @@ export function InteractionAlerts({ alerts }) {
       </div>
       <ul className="space-y-2">
         {alerts.map((alert) => (
-          <InteractionItem
-            key={`${alert.medication_a}-${alert.medication_b}-${alert.drug_a}-${alert.drug_b}`}
-            alert={alert}
-          />
+          <InteractionItem key={alertKey(alert)} alert={alert} />
         ))}
       </ul>
       <p className="text-xs text-stone-600">

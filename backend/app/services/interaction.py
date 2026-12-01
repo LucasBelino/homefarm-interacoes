@@ -1,4 +1,5 @@
 from itertools import combinations
+from typing import NamedTuple
 
 from app.models.interaction import DrugInteraction, MedicationIngredient
 from app.repositories.interaction import InteractionRepository
@@ -23,36 +24,76 @@ def sort_alerts(alerts: list[InteractionAlert]) -> list[InteractionAlert]:
     )
 
 
+class Hit(NamedTuple):
+    """Um cruzamento encontrado entre um fármaco de cada medicamento."""
+
+    key: tuple[str, str]
+    medication_a: str
+    ingredient_a: MedicationIngredient
+    medication_b: str
+    ingredient_b: MedicationIngredient
+    interaction: DrugInteraction
+
+
 def pair_alerts(
     medication_a: str,
     ingredients_a: list[MedicationIngredient],
     medication_b: str,
     ingredients_b: list[MedicationIngredient],
     known: dict[tuple[str, str], DrugInteraction],
-) -> list[InteractionAlert]:
-    """Alertas entre dois medicamentos: cruza cada fármaco de um com cada
-    fármaco do outro (um medicamento pode ter mais de um princípio ativo)."""
-    alerts = []
+) -> list[Hit]:
+    """Cruza cada fármaco de um medicamento com cada fármaco do outro
+    (um medicamento pode ter mais de um princípio ativo)."""
+    hits = []
     for ia in ingredients_a:
         for ib in ingredients_b:
             if ia.drug_id == ib.drug_id:
                 continue
             key = tuple(sorted((ia.drug_id, ib.drug_id)))
             interaction = known.get(key)
-            if interaction is None:
-                continue
-            alerts.append(
-                InteractionAlert(
-                    medication_a=medication_a,
-                    medication_b=medication_b,
-                    drug_a=ia.drug_name,
-                    drug_b=ib.drug_name,
-                    severity=interaction.severity,
-                    source=interaction.source,
-                    probability=interaction.probability,
-                )
-            )
-    return alerts
+            if interaction is not None:
+                hits.append(Hit(key, medication_a, ia, medication_b, ib, interaction))
+    return hits
+
+
+def merge_hits(hits: list[Hit]) -> list[InteractionAlert]:
+    """Um alerta por par de fármacos.
+
+    Se dois remédios têm o mesmo princípio ativo (ex.: CLONAZEPAM e RIVOTRIL),
+    a interação com um terceiro aparece uma vez só, citando os dois remédios.
+    """
+    grupos: dict[tuple[str, str], dict] = {}
+    for hit in hits:
+        lados = {
+            hit.ingredient_a.drug_id: (hit.medication_a, hit.ingredient_a.drug_name),
+            hit.ingredient_b.drug_id: (hit.medication_b, hit.ingredient_b.drug_name),
+        }
+        grupo = grupos.setdefault(
+            hit.key,
+            {
+                "a": [],
+                "b": [],
+                "drug_a": lados[hit.key[0]][1],
+                "drug_b": lados[hit.key[1]][1],
+                "interaction": hit.interaction,
+            },
+        )
+        for lado, drug_id in (("a", hit.key[0]), ("b", hit.key[1])):
+            remedio = lados[drug_id][0]
+            if remedio not in grupo[lado]:
+                grupo[lado].append(remedio)
+    return [
+        InteractionAlert(
+            medications_a=g["a"],
+            medications_b=g["b"],
+            drug_a=g["drug_a"],
+            drug_b=g["drug_b"],
+            severity=g["interaction"].severity,
+            source=g["interaction"].source,
+            probability=g["interaction"].probability,
+        )
+        for g in grupos.values()
+    ]
 
 
 class InteractionService:
@@ -73,16 +114,16 @@ class InteractionService:
         names = self._stock_medications()
         ingredients = self.interactions.ingredients_by_registration(list(names))
         known = self.interactions.between(self._drug_ids(ingredients))
-        alerts = []
+        hits = []
         for reg_a, reg_b in combinations(sorted(names), 2):
-            alerts += pair_alerts(
+            hits += pair_alerts(
                 names[reg_a],
                 ingredients.get(reg_a, []),
                 names[reg_b],
                 ingredients.get(reg_b, []),
                 known,
             )
-        return sort_alerts(alerts)
+        return sort_alerts(merge_hits(hits))
 
     def check_medication(self, registration_number: str) -> list[InteractionAlert]:
         """Interações que um medicamento teria com o que já está no estoque."""
@@ -95,16 +136,16 @@ class InteractionService:
             [registration_number, *names]
         )
         known = self.interactions.between(self._drug_ids(ingredients))
-        alerts = []
+        hits = []
         for reg, name in names.items():
-            alerts += pair_alerts(
+            hits += pair_alerts(
                 medication.name,
                 ingredients.get(registration_number, []),
                 name,
                 ingredients.get(reg, []),
                 known,
             )
-        return sort_alerts(alerts)
+        return sort_alerts(merge_hits(hits))
 
     def _stock_medications(self) -> dict[str, str]:
         return {

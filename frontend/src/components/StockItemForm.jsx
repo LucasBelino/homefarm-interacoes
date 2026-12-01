@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { companyName, formatRegistration } from "../format";
 import { validateStockItem } from "../validation";
-import { InteractionItem } from "./InteractionAlerts";
 import { MedicationSearch } from "./MedicationSearch";
 
 const EMPTY_VALUES = {
@@ -146,23 +145,14 @@ export function StockItemForm({
       )}
 
       {warnings.length > 0 && (
-        <div
+        <p
           role="note"
           aria-label="Interações com o estoque"
-          className="space-y-2 rounded-md border border-amber-200 bg-amber-50 p-3"
+          className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm font-medium text-amber-900"
         >
-          <p className="text-sm font-medium text-amber-900">
-            Atenção: este remédio pode interagir com o que já está em casa.
-          </p>
-          <ul className="space-y-2">
-            {warnings.map((alert) => (
-              <InteractionItem
-                key={`${alert.medication_b}-${alert.drug_a}-${alert.drug_b}`}
-                alert={alert}
-              />
-            ))}
-          </ul>
-        </div>
+          Atenção: este remédio pode interagir com um remédio que você já tem em
+          casa. Após adicioná-lo, consulte a aba Interações Medicamentosas.
+        </p>
       )}
 
       <div className="grid grid-cols-2 gap-3">

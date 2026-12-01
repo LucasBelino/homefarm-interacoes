@@ -3,6 +3,7 @@ import { InteractionAlerts } from "./components/InteractionAlerts";
 import { StatusFilter } from "./components/StatusFilter";
 import { StockItemForm } from "./components/StockItemForm";
 import { StockList } from "./components/StockList";
+import { TabNav } from "./components/TabNav";
 import { checkMedication, listInteractions } from "./services/interactions";
 import {
   createStockItem,
@@ -20,6 +21,7 @@ export default function App() {
   const [message, setMessage] = useState("");
   const [editingItem, setEditingItem] = useState(null);
   const [alerts, setAlerts] = useState([]);
+  const [tab, setTab] = useState("estoque");
 
   const loadItems = useCallback(async () => {
     setLoadError("");
@@ -78,6 +80,18 @@ export default function App() {
   }
 
   const locations = [...new Set(items.map((item) => item.location))].sort();
+  const hasSerious = alerts.some((alert) => alert.severity === "Grave");
+  const tabs = [
+    { value: "estoque", label: "Estoque" },
+    {
+      value: "interacoes",
+      label: "Interações Medicamentosas",
+      badge: alerts.length,
+      badgeClass: hasSerious
+        ? "bg-red-100 text-red-800"
+        : "bg-amber-100 text-amber-900",
+    },
+  ];
 
   return (
     <div className="min-h-screen bg-stone-50 text-stone-900">
@@ -89,9 +103,31 @@ export default function App() {
             Anvisa.
           </p>
         </div>
+        <div className="mx-auto max-w-5xl px-4">
+          <TabNav tabs={tabs} value={tab} onChange={setTab} />
+        </div>
       </header>
 
-      <main className="mx-auto grid max-w-5xl gap-6 px-4 py-6 md:grid-cols-[22rem_1fr]">
+      {tab === "interacoes" && (
+        <main
+          id="painel-interacoes"
+          role="tabpanel"
+          aria-labelledby="tab-interacoes"
+          className="mx-auto max-w-5xl px-4 py-6"
+        >
+          <InteractionAlerts alerts={alerts} />
+        </main>
+      )}
+
+      <main
+        id="painel-estoque"
+        role="tabpanel"
+        aria-labelledby="tab-estoque"
+        hidden={tab !== "estoque"}
+        className={`mx-auto max-w-5xl gap-6 px-4 py-6 md:grid-cols-[22rem_1fr] ${
+          tab === "estoque" ? "grid" : "hidden"
+        }`}
+      >
         <section
           aria-labelledby="form-heading"
           className="h-fit min-w-0 space-y-4 rounded-lg border border-stone-200 bg-white p-4"
@@ -139,8 +175,6 @@ export default function App() {
               {actionError}
             </p>
           )}
-
-          <InteractionAlerts alerts={alerts} />
 
           {loading && <p className="text-stone-600">Carregando estoque...</p>}
           {!loading && loadError && (

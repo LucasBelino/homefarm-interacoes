@@ -132,8 +132,8 @@ def test_verifica_medicamento_antes_de_cadastrar(client):
     ).json()
 
     assert len(alertas) == 1
-    assert alertas[0]["medication_a"] == "CLARITROMICINA"
-    assert alertas[0]["medication_b"] == "SINVASTATINA"
+    assert alertas[0]["medications_a"] == ["CLARITROMICINA"]
+    assert alertas[0]["medications_b"] == ["SINVASTATINA"]
 
 
 def test_verifica_medicamento_sem_interacao(client):
@@ -150,3 +150,35 @@ def test_verifica_medicamento_fora_da_base(client):
 
     assert resposta.status_code == status.HTTP_404_NOT_FOUND
     assert resposta.json()["detail"] == "Medicamento não encontrado na base da Anvisa"
+
+
+def test_nao_repete_interacao_de_remedios_com_o_mesmo_farmaco(
+    client, db_session: Session
+):
+    """Dois remédios de sinvastatina com a claritromicina: um alerta só,
+    citando os dois remédios de sinvastatina."""
+    db_session.add_all(
+        [
+            Medication(
+                registration_number="900000003",
+                name="ZOCOR",
+                active_ingredient="sinvastatina",
+                registration_status="Ativo",
+            ),
+            MedicationIngredient(
+                registration_number="900000003",
+                drug_id="D_SIMV",
+                drug_name="sinvastatina",
+            ),
+        ]
+    )
+    db_session.commit()
+    adicionar(client, "100470472")
+    adicionar(client, "900000003")
+    adicionar(client, "900000001")
+
+    alertas = client.get("/interacoes").json()
+
+    assert len(alertas) == 1
+    assert alertas[0]["medications_a"] == ["CLARITROMICINA"]
+    assert sorted(alertas[0]["medications_b"]) == ["SINVASTATINA", "ZOCOR"]

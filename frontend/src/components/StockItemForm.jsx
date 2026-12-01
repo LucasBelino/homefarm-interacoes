@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { companyName, formatRegistration } from "../format";
 import { validateStockItem } from "../validation";
+import { InteractionItem } from "./InteractionAlerts";
 import { MedicationSearch } from "./MedicationSearch";
 
 const EMPTY_VALUES = {
@@ -65,12 +66,27 @@ export function StockItemForm({
   onSubmit,
   onCancel,
   submitLabel = "Adicionar ao estoque",
+  checkInteractions,
 }) {
   const [medication, setMedication] = useState(medicationFromItem(item));
   const [values, setValues] = useState(valuesFromItem(item));
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [warnings, setWarnings] = useState([]);
+
+  // ao escolher um remédio novo, confere se ele interage com o que já está em casa
+  useEffect(() => {
+    setWarnings([]);
+    if (!checkInteractions || !medication) return;
+    let active = true;
+    checkInteractions(medication.registration_number)
+      .then((result) => active && setWarnings(result))
+      .catch(() => active && setWarnings([]));
+    return () => {
+      active = false;
+    };
+  }, [checkInteractions, medication]);
 
   function change(field) {
     return (event) =>
@@ -127,6 +143,26 @@ export function StockItemForm({
         </div>
       ) : (
         <MedicationSearch onSelect={setMedication} error={errors.medication} />
+      )}
+
+      {warnings.length > 0 && (
+        <div
+          role="note"
+          aria-label="Interações com o estoque"
+          className="space-y-2 rounded-md border border-amber-200 bg-amber-50 p-3"
+        >
+          <p className="text-sm font-medium text-amber-900">
+            Atenção: este remédio pode interagir com o que já está em casa.
+          </p>
+          <ul className="space-y-2">
+            {warnings.map((alert) => (
+              <InteractionItem
+                key={`${alert.medication_b}-${alert.drug_a}-${alert.drug_b}`}
+                alert={alert}
+              />
+            ))}
+          </ul>
+        </div>
       )}
 
       <div className="grid grid-cols-2 gap-3">

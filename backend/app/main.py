@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.routes.interactions import router as interactions_router
 from app.api.routes.medications import router as medications_router
 from app.api.routes.root import router as root_router
 from app.api.routes.stock_items import router as stock_items_router
@@ -19,3 +20,4 @@ app.add_middleware(
 app.include_router(root_router)
 app.include_router(medications_router)
 app.include_router(stock_items_router)
+app.include_router(interactions_router)

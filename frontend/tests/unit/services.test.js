@@ -1,6 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { API_URL } from "../../src/services/http";
 import {
+  checkMedication,
+  listInteractions,
+} from "../../src/services/interactions";
+import {
   getMedication,
   searchMedications,
 } from "../../src/services/medications";
@@ -145,6 +149,27 @@ describe("tratamento de erros", () => {
 
     await expect(createStockItem(PAYLOAD)).rejects.toThrow(
       "Erro ao cadastrar o item.",
+    );
+  });
+});
+
+describe("services/interactions", () => {
+  it("lista as interações do estoque", async () => {
+    const fetchMock = mockFetch(jsonResponse([]));
+
+    await listInteractions();
+
+    expect(fetchMock).toHaveBeenCalledWith(`${API_URL}/interacoes`, undefined);
+  });
+
+  it("confere um medicamento pelo registro", async () => {
+    const fetchMock = mockFetch(jsonResponse([]));
+
+    await checkMedication("100470472");
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      `${API_URL}/interacoes/verificar?registro=100470472`,
+      undefined,
     );
   });
 });

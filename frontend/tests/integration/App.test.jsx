@@ -7,15 +7,34 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import App from "../../src/App";
 import { API_URL } from "../../src/services/http";
-import { SINVASTATINA, stockItem } from "../fixtures";
+import {
+  INTERACAO_GRAVE,
+  INTERACAO_PREVISTA,
+  SINVASTATINA,
+  stockItem,
+} from "../fixtures";
 import { jsonResponse } from "../helpers";
 
+// As chamadas de /interacoes são respondidas à parte (por padrão, sem alertas),
+// para não mudar a ordem das respostas esperadas pelos testes do estoque.
 function mockFetch(...responses) {
+  return mockFetchWithInteractions({}, ...responses);
+}
+
+function mockFetchWithInteractions({ stock = [], check = [] }, ...responses) {
   const fetchMock = vi.fn();
   for (const response of responses) {
     fetchMock.mockResolvedValueOnce(response);
   }
-  vi.stubGlobal("fetch", fetchMock);
+  vi.stubGlobal("fetch", (url, options) => {
+    if (url.includes("/interacoes/verificar")) {
+      return Promise.resolve(jsonResponse(check));
+    }
+    if (url.includes("/interacoes")) {
+      return Promise.resolve(jsonResponse(stock));
+    }
+    return fetchMock(url, options);
+  });
   return fetchMock;
 }
 
@@ -222,5 +241,46 @@ describe("App", () => {
       "Item 1 não encontrado no estoque",
     );
     expect(screen.getByText("SINVASTATINA")).toBeInTheDocument();
+  });
+
+  it("mostra as interações entre os remédios do estoque", async () => {
+    mockFetchWithInteractions(
+      { stock: [INTERACAO_GRAVE, INTERACAO_PREVISTA] },
+      jsonResponse([stockItem()]),
+    );
+    await renderApp();
+
+    const secao = await screen.findByRole("region", {
+      name: "Interações entre os remédios de casa",
+    });
+    expect(secao).toHaveTextContent("2 combinações merecem atenção, 1 grave.");
+    expect(secao).toHaveTextContent("sinvastatina + claritromicina");
+    expect(secao).toHaveTextContent("Interação registrada em base científica.");
+    expect(secao).toHaveTextContent(
+      "Possível interação, prevista pelo modelo com 72% de confiança.",
+    );
+  });
+
+  it("avisa a interação ao escolher um remédio no formulário", async () => {
+    const user = userEvent.setup();
+    mockFetchWithInteractions(
+      { check: [INTERACAO_GRAVE] },
+      jsonResponse([stockItem()]),
+      jsonResponse([SINVASTATINA]),
+    );
+    await renderApp();
+
+    await user.type(screen.getByLabelText("Medicamento"), "sinv{Enter}");
+    await user.click(
+      await screen.findByRole("button", { name: "Selecionar SINVASTATINA" }),
+    );
+
+    const aviso = await screen.findByRole("note", {
+      name: "Interações com o estoque",
+    });
+    expect(aviso).toHaveTextContent(
+      "Atenção: este remédio pode interagir com o que já está em casa.",
+    );
+    expect(aviso).toHaveTextContent("Grave");
   });
 });

@@ -38,3 +38,23 @@ export function stockItem(overrides = {}) {
     ...overrides,
   };
 }
+
+export const INTERACAO_GRAVE = {
+  medication_a: "SINVASTATINA",
+  medication_b: "CLARITROMICINA",
+  drug_a: "sinvastatina",
+  drug_b: "claritromicina",
+  severity: "Grave",
+  source: "DDInter",
+  probability: null,
+};
+
+export const INTERACAO_PREVISTA = {
+  medication_a: "NOVALGINA",
+  medication_b: "LOSARTANA POTÁSSICA",
+  drug_a: "dipirona",
+  drug_b: "losartana",
+  severity: "Moderada",
+  source: "Modelo",
+  probability: 0.72,
+};

@@ -164,6 +164,33 @@ A base guarda o registro do produto com 9 dígitos. O número impresso na
 embalagem tem 13 dígitos; os 9 primeiros são o registro do produto, e é por eles
 que a busca encontra o medicamento.
 
+### Interações medicamentosas
+
+O HomeFarm avisa quando remédios do estoque podem interagir entre si. As interações vêm do projeto de Machine Learning **Interação Medicamentosa** (disciplina C318), que fica na pasta vizinha `../Interação Medicamentosa`.
+
+Aquele projeto treina o modelo offline e gera duas tabelas. O HomeFarm só consulta o resultado, sem treinar nem executar o modelo:
+
+| Arquivo em `backend/data/interacoes/` | Conteúdo |
+| --- | --- |
+| `interacoes.csv` | pares de fármacos com interação conhecida na base DDInter ou prevista pelo modelo |
+| `registro_farmacos.csv` | registro da Anvisa e o princípio ativo padronizado de cada produto |
+
+Para importar, com os serviços no ar:
+
+```bash
+make interacoes-import
+```
+
+Para usar uma versão nova do modelo, copie os dois arquivos de `../Interação Medicamentosa/output/` para `backend/data/interacoes/`, rode `make up-build` e importe de novo.
+
+Na interface:
+
+- a lista do estoque mostra o quadro **Interações entre os remédios de casa**, com a gravidade de cada combinação;
+- ao escolher um remédio no formulário, aparece um aviso se ele interage com o que já está em casa;
+- interações da base científica e previsões do modelo aparecem com textos diferentes, e as previsões mostram a confiança do modelo.
+
+As previsões servem como alerta. Elas não substituem a orientação de um farmacêutico ou médico.
+
 ## Migrações
 
 As migrations ficam em `backend/alembic/versions` e são aplicadas
@@ -186,6 +213,8 @@ automaticamente quando o container da API sobe.
 | `POST` | `/estoque` | cadastra um item |
 | `PUT` | `/estoque/{id}` | atualiza um item |
 | `DELETE` | `/estoque/{id}` | remove um item |
+| `GET` | `/interacoes` | interações entre os remédios do estoque |
+| `GET` | `/interacoes/verificar?registro=` | interações que um medicamento teria com o estoque |
 
 Respostas de erro:
 

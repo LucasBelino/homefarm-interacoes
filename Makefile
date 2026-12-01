@@ -2,6 +2,7 @@
 .PHONY: help install test test-unit test-integration lint format format-check \
         ci run up up-build build down logs logs-api ps shell \
         db-upgrade db-current db-migration anvisa-import anvisa-import-sample \
+        interacoes-import \
         frontend-install frontend-dev frontend-lint frontend-format \
         frontend-check frontend-test frontend-build frontend-test-e2e \
         logs-frontend e2e check-all
@@ -40,6 +41,7 @@ help:
 	@echo "    make db-migration msg=\"descricao\" - gera uma migration pelos modelos"
 	@echo "    make anvisa-import    - importa a base completa da Anvisa"
 	@echo "    make anvisa-import-sample - importa a amostra versionada no projeto"
+	@echo "    make interacoes-import - importa as interações do projeto de ML"
 	@echo ""
 	@echo "  Frontend:"
 	@echo "    make frontend-install - instala as dependências (npm ci)"
@@ -106,6 +108,9 @@ anvisa-import:
 
 anvisa-import-sample:
 	docker compose exec -T api python -m app.scripts.import_anvisa data/medicamentos_amostra.csv
+
+interacoes-import:
+	docker compose exec -T api python -m app.scripts.import_interacoes
 
 up:
 	docker compose up -d

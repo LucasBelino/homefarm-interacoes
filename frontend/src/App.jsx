@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
+import { InteractionAlerts } from "./components/InteractionAlerts";
 import { StatusFilter } from "./components/StatusFilter";
 import { StockItemForm } from "./components/StockItemForm";
 import { StockList } from "./components/StockList";
+import { checkMedication, listInteractions } from "./services/interactions";
 import {
   createStockItem,
   deleteStockItem,
@@ -17,6 +19,7 @@ export default function App() {
   const [actionError, setActionError] = useState("");
   const [message, setMessage] = useState("");
   const [editingItem, setEditingItem] = useState(null);
+  const [alerts, setAlerts] = useState([]);
 
   const loadItems = useCallback(async () => {
     setLoadError("");
@@ -26,6 +29,12 @@ export default function App() {
       setLoadError(error.message);
     } finally {
       setLoading(false);
+    }
+    // a conferência de interações é complementar: se falhar, o estoque segue
+    try {
+      setAlerts(await listInteractions());
+    } catch {
+      setAlerts([]);
     }
   }, [status]);
 
@@ -104,6 +113,7 @@ export default function App() {
               key="novo"
               locations={locations}
               onSubmit={addItem}
+              checkInteractions={checkMedication}
             />
           )}
         </section>
@@ -129,6 +139,8 @@ export default function App() {
               {actionError}
             </p>
           )}
+
+          <InteractionAlerts alerts={alerts} />
 
           {loading && <p className="text-stone-600">Carregando estoque...</p>}
           {!loading && loadError && (

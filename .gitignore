@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+dist/
+playwright-report/
+test-results/
+
+# Ambiente
+.env
+
+# Dados completos da Anvisa (baixados pelo make anvisa-import)
+*.csv
+!backend/data/medicamentos_amostra.csv
+
+# Editores
+.vscode/
+.idea/

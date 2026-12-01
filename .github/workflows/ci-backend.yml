@@ -1,0 +1,67 @@
+name: CI - Backend
+
+on:
+  push:
+    branches:
+      - main
+      - projeto-final
+  pull_request:
+
+jobs:
+  qualidade:
+    name: Formatacao e lint
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Baixar o codigo
+        uses: actions/checkout@v4
+
+      - name: Instalar o Poetry
+        run: pipx install poetry
+
+      - name: Configurar o Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "poetry"
+          cache-dependency-path: backend/poetry.lock
+
+      - name: Instalar as dependencias
+        run: poetry install --no-root
+
+      - name: Conferir a formatacao
+        run: poetry run ruff format --check .
+
+      - name: Conferir o lint
+        run: poetry run ruff check .
+
+  testes:
+    name: Pytest
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Baixar o codigo
+        uses: actions/checkout@v4
+
+      - name: Instalar o Poetry
+        run: pipx install poetry
+
+      - name: Configurar o Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "poetry"
+          cache-dependency-path: backend/poetry.lock
+
+      - name: Instalar as dependencias
+        run: poetry install --no-root
+
+      - name: Executar os testes unitarios
+        run: poetry run pytest tests/unit
+
+      - name: Executar os testes de integracao
+        run: poetry run pytest tests/integration

@@ -3,7 +3,7 @@
 Controle dos remédios guardados em casa, com os medicamentos conferidos na base
 de dados abertos da Anvisa.
 
-**Vídeo de demonstração:** [link do vídeo](COLE_AQUI_O_LINK_DO_VIDEO)
+**Vídeo de demonstração:** [link do vídeo](https://youtu.be/Lm1u5wkOjWc)
 
 ## Objetivo e tema
 

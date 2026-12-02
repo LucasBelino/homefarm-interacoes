@@ -17,8 +17,6 @@ um estoque doméstico de medicamentos:
   uso e observação;
 - a aplicação mostra o que está vencido ou vence nos próximos 30 dias.
 
-Projeto Final da disciplina C216 — Sistemas Distribuídos (Inatel, 2026.2).
-
 ## Funcionalidades
 
 - **Busca de medicamentos** na base da Anvisa por nome, princípio ativo,
@@ -166,7 +164,7 @@ que a busca encontra o medicamento.
 
 ### Interações medicamentosas
 
-O HomeFarm avisa quando remédios do estoque podem interagir entre si. As interações vêm do projeto de Machine Learning **Interação Medicamentosa** (disciplina C318), em [LucasBelino/interacao-medicamentosa-ml](https://github.com/LucasBelino/interacao-medicamentosa-ml).
+O HomeFarm avisa quando remédios do estoque podem interagir entre si. As interações vêm do projeto de Machine Learning **Interação Medicamentosa** em (https://github.com/LucasBelino/interacao-medicamentosa-ml).
 
 Aquele projeto treina o modelo offline e gera duas tabelas. O HomeFarm só consulta o resultado, sem treinar nem executar o modelo:
 

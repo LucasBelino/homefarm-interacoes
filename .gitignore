@@ -20,6 +20,9 @@ test-results/
 *.csv
 !backend/data/medicamentos_amostra.csv
 
+# Tabelas geradas pelo projeto de ML Interação Medicamentosa (make interacoes-import)
+!backend/data/interacoes/*.csv
+
 # Editores
 .vscode/
 .idea/

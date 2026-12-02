@@ -12,21 +12,17 @@ import csv
 from collections.abc import Iterable
 from pathlib import Path
 
-PROBABILITY_COLUMN = {
-    "Menor": "prob_menor",
-    "Moderada": "prob_moderada",
-    "Grave": "prob_grave",
-}
-
 
 def parse_interactions(rows: Iterable[dict[str, str]]) -> list[dict]:
     interactions = []
     for row in rows:
         severity = row["gravidade"]
         source = row["origem"]
+        # chance de existir interação = soma das classes Menor, Moderada e
+        # Grave = 1 - P(Nenhuma). É ela que decide se o alerta aparece.
         probability = None
-        if source == "Modelo" and severity in PROBABILITY_COLUMN:
-            probability = float(row[PROBABILITY_COLUMN[severity]])
+        if source == "Modelo":
+            probability = round(1 - float(row["prob_nenhuma"]), 4)
         interactions.append(
             {
                 "drug_a": row["a"],

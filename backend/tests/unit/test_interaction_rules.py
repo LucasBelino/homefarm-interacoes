@@ -88,13 +88,14 @@ D3,D4,fluoxetina,tramadol,0.02,0.01,0.28,0.7,Grave,Grave,,Modelo,Grave
 """
 
 
-def test_le_interacoes_e_guarda_probabilidade_so_das_previstas():
+def test_guarda_a_chance_de_interacao_so_das_previstas():
     linhas = parse_interactions(csv.DictReader(io.StringIO(CSV_INTERACOES)))
 
     assert linhas[0]["source"] == "DDInter"
     assert linhas[0]["probability"] is None
     assert linhas[1]["source"] == "Modelo"
-    assert linhas[1]["probability"] == pytest.approx(0.7)
+    # 1 - P(Nenhuma) = 1 - 0,02
+    assert linhas[1]["probability"] == pytest.approx(0.98)
 
 
 def test_le_registros_sem_repetir_e_com_nome_do_farmaco():

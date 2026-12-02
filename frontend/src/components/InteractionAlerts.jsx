@@ -10,7 +10,7 @@ export function describeSource(alert) {
     return "Interação registrada em base científica.";
   }
   const percent = Math.round((alert.probability ?? 0) * 100);
-  return `Possível interação, prevista pelo modelo com ${percent}% de confiança.`;
+  return `Possível interação, prevista pelo modelo com ${percent}% de chance.`;
 }
 
 // "CLONAZEPAM ou RIVOTRIL com AGIIGRIP DUO": remédios com o mesmo fármaco

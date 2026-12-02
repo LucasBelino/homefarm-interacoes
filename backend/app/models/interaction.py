@@ -23,7 +23,8 @@ class DrugInteraction(Base):
     """Interação entre dois fármacos, conhecida ou prevista pelo modelo de ML.
 
     `source` = "DDInter" quando a interação está na base curada e "Modelo"
-    quando foi prevista; nesse caso `probability` é a confiança do modelo.
+    quando foi prevista; nesse caso `probability` é a chance de existir
+    interação estimada pelo modelo, ou seja, 1 - P(Nenhuma).
     Os pares são guardados com drug_a < drug_b.
     """
 

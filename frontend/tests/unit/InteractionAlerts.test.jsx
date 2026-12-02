@@ -35,7 +35,7 @@ describe("InteractionAlerts", () => {
       "Interação registrada em base científica.",
     );
     expect(describeSource(INTERACAO_PREVISTA)).toBe(
-      "Possível interação, prevista pelo modelo com 72% de confiança.",
+      "Possível interação, prevista pelo modelo com 72% de chance.",
     );
   });
 });

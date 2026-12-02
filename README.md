@@ -187,7 +187,7 @@ Na interface:
 
 - a lista do estoque mostra o quadro **Interações entre os remédios de casa**, com a gravidade de cada combinação;
 - ao escolher um remédio no formulário, aparece um aviso se ele interage com o que já está em casa;
-- interações da base científica e previsões do modelo aparecem com textos diferentes, e as previsões mostram a confiança do modelo.
+- interações da base científica e previsões do modelo aparecem com textos diferentes, e as previsões mostram a chance de interação estimada pelo modelo.
 
 As previsões servem como alerta. Elas não substituem a orientação de um farmacêutico ou médico.
 

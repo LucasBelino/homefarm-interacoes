@@ -166,7 +166,7 @@ que a busca encontra o medicamento.
 
 ### Interações medicamentosas
 
-O HomeFarm avisa quando remédios do estoque podem interagir entre si. As interações vêm do projeto de Machine Learning **Interação Medicamentosa** (disciplina C318), que fica na pasta vizinha `../Interação Medicamentosa`.
+O HomeFarm avisa quando remédios do estoque podem interagir entre si. As interações vêm do projeto de Machine Learning **Interação Medicamentosa** (disciplina C318), em [LucasBelino/interacao-medicamentosa-ml](https://github.com/LucasBelino/interacao-medicamentosa-ml).
 
 Aquele projeto treina o modelo offline e gera duas tabelas. O HomeFarm só consulta o resultado, sem treinar nem executar o modelo:
 
@@ -181,7 +181,7 @@ Para importar, com os serviços no ar:
 make interacoes-import
 ```
 
-Para usar uma versão nova do modelo, copie os dois arquivos de `../Interação Medicamentosa/output/` para `backend/data/interacoes/`, rode `make up-build` e importe de novo.
+Para usar uma versão nova do modelo, copie os dois arquivos da pasta [`output/`](https://github.com/LucasBelino/interacao-medicamentosa-ml/tree/main/output) daquele repositório para `backend/data/interacoes/`, rode `make up-build` e importe de novo.
 
 Na interface:
 
